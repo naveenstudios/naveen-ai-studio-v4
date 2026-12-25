@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NAVEEN AI STUDIO 4.0</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101010;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ text-align:center;padding:28px 12px;
+ background:linear-gradient(135deg,#171717,#453000);
+ border-bottom:2px solid gold;
+}
+h1{color:gold;margin:5px}
+.container{
+ max-width:850px;margin:22px auto;padding:20px;
+ background:#1c1c1c;border:1px solid #a18428;
+ border-radius:15px;
+}
+label{
+ display:block;color:gold;font-weight:bold;
+ margin:18px 0 8px;
+}
+input,textarea,select{
+ width:100%;padding:13px;border-radius:8px;
+ background:#292929;color:white;
+ border:1px solid #777;font-size:16px;
+}
+textarea{min-height:90px}
+button{
+ padding:13px 18px;margin:10px 3px;
+ border:0;border-radius:8px;
+ background:gold;color:black;
+ font-weight:bold;cursor:pointer;
+}
+.upload{
+ padding:18px;border:2px dashed gold;
+ border-radius:10px;background:#292929;
+ text-align:center;
+}
+#preview{
+ display:none;max-width:220px;
+ max-height:220px;object-fit:contain;
+ margin:15px auto;border-radius:10px;
+ border:2px solid gold;
+}
+.output{
+ background:#292929;padding:15px;
+ border-radius:9px;margin:15px 0;
+ white-space:pre-wrap;overflow-wrap:anywhere;
+ line-height:1.6;
+}
+.small{color:#bbb;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>👑 NAVEEN AI STUDIO</h1>
+<p>UNIVERSAL AI VIDEO CREATOR</p>
+<p>VERSION 4.0</p>
+</header>
+
+<div class="container">
+<h2>🎬 Character Studio</h2>
+
+<label>Character Name</label>
+<input id="name" type="text" placeholder="ఉదా: Bear Anna">
+
+<label>Character Description</label>
+<textarea id="description" placeholder="Character రూపం, దుస్తులు, రంగులు వివరించండి..."></textarea>
+
+<label>Upload Character Image</label>
+<div class="upload">
+<input type="file" id="reference" accept="image/*">
+<img id="preview" alt="Character Preview">
+<p class="small">Upload your character reference image</p>
+</div>
+
+<h2>📖 Telugu Story Studio</h2>
+
+<label>Story Type</label>
+<select id="scene">
+<option>Mass Entry</option>
+<option>Comedy</option>
+<option>Love Story</option>
+<option>Village Story</option>
+<option>Emotional</option>
+<option>Action</option>
+<option>Motivation</option>
+<option>Devotional</option>
+<option>Dance</option>
+</select>
+
+<label>Telugu Story / Dialogue</label>
+<textarea id="dialogue" placeholder="నీ కథ లేదా తెలుగు డైలాగ్ ఇక్కడ రాయండి..."></textarea>
+
+<label>Location</label>
+<input id="location" type="text" value="Indian village">
+
+<label>Number of Scenes</label>
+<select id="count">
+<option value="3">3 Scenes</option>
+<option value="5">5 Scenes</option>
+<option value="8">8 Scenes</option>
+<option value="10">10 Scenes</option>
+</select>
+
+<button onclick="generate()">✨ Generate Story Prompts</button>
+
+<div id="output"></div>
+
+<button onclick="copyAll()">📋 Copy All Scenes</button>
+
+<hr style="border-color:#555;margin-top:25px">
+
+<h2>🎥 AI Production Studio</h2>
+<p class="small">Real AI Video, Telugu Voice and Music integration will be added in the next development stage.</p>
+
+<button onclick="alert('AI Video API integration coming soon!')">🎬 AI Video Generation</button>
+<button onclick="alert('Telugu Voice integration coming soon!')">🎙️ Telugu Voice</button>
+<button onclick="alert('Background Music integration coming soon!')">🎵 Background Music</button>
+
+<p class="small" style="text-align:center">NAVEEN AI STUDIO © 2026</p>
+</div>
+
+<script>
+let allPrompts=[];
+
+document.getElementById("reference").addEventListener("change",function(){
+ const file=this.files[0];
+ const preview=document.getElementById("preview");
+ if(file){
+  if(!file.type.startsWith("image/")){
+   alert("Please select an image!");
+   this.value="";
+   return;
+  }
+  preview.src=URL.createObjectURL(file);
+  preview.style.display="block";
+ }
+});
+
+function escapeHTML(text){
+ return text.replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;',
+ '"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+
+function generate(){
+ const name=document.getElementById("name").value.trim();
+ const description=document.getElementById("description").value.trim();
+ const scene=document.getElementById("scene").value;
+ const dialogue=document.getElementById("dialogue").value.trim();
+ const location=document.getElementById("location").value.trim();
+ const count=Number(document.getElementById("count").value);
+ const hasImage=document.getElementById("reference").files.length>0;
+
+ if(!name||!description){
+  alert("Enter Character Name and Description!");
+  return;
+ }
+ if(!dialogue){
+  alert("Enter Telugu Story or Dialogue!");
+  return;
+ }
+
+ allPrompts=[];
+ const output=document.getElementById("output");
+
+ for(let i=0;i<count;i++){
+  const action=[
+   "Powerful cinematic character entry with slow motion walking.",
+   "Character interacts naturally and delivers Telugu dialogue with expressions.",
+   "Character finishes with a dramatic cinematic pose."
+  ][i%3];
+
+  const prompt=`NAVEEN AI STUDIO 4.0
+SCENE ${i+1} OF ${count}
+
+CHARACTER NAME:
+${name}
+
+CHARACTER DESCRIPTION:
+${description}
+
+REFERENCE IMAGE:
+${hasImage?"Use the uploaded image as the primary visual reference. Preserve the same identity.":"Follow the written character description consistently."}
+
+STORY TYPE:
+${scene}
+
+LOCATION:
+${location||"Indian village"}
+
+ACTION:
+${action}
+
+TELUGU STORY / DIALOGUE:
+${dialogue}
+
+CHARACTER CONSISTENCY:
+Keep exactly the same face, body proportions, colors, clothing and identity in every scene. Do not redesign the character.
+
+VISUAL STYLE:
+High quality cinematic 3D animation, detailed textures, natural movements, expressive face, professional lighting and smooth camera movement.
+
+FORMAT:
+Vertical 9:16, cinematic video.
+Scene ${i+1} of ${count}.
+Maintain continuity with other scenes.`;
+
+  allPrompts.push(prompt);
+ }
+
+ output.innerHTML=allPrompts.map((p,i)=>
+  `<h3 style="color:gold">🎬 Scene ${i+1}</h3>
+  <div class="output">${escapeHTML(p)}</div>
+  <button onclick="copyScene(${i})">Copy Scene ${i+1}</button>`
+ ).join("");
+}
+
+function copyScene(i){
+ navigator.clipboard.writeText(allPrompts[i])
+ .then(()=>alert("Scene copied!"))
+ .catch(()=>alert("Please copy manually."));
+}
+
+function copyAll(){
+ if(!allPrompts.length){
+  alert("Generate scenes first!");
+  return;
+ }
+ navigator.clipboard.writeText(allPrompts.join("\n\n"))
+ .then(()=>alert("All scenes copied!"))
+ .catch(()=>alert("Please copy manually."));
+}
+</script>
+
+</body>
+</html>
