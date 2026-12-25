@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NAVEEN AI STUDIO 4.0</title>
+<title>NAVEEN AI STUDIO 4.1</title>
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -55,21 +56,34 @@ button{
  line-height:1.6;
 }
 .small{color:#bbb;font-size:13px}
+.section-title{
+ color:gold;border-bottom:1px solid #66551d;
+ padding-bottom:10px;
+}
+#videoPreview{
+ display:none;width:100%;
+ max-height:500px;margin-top:18px;
+ border:2px solid gold;border-radius:12px;
+ background:black;
+}
+.status{color:#ccc;text-align:center}
 </style>
 </head>
+
 <body>
 
 <header>
 <h1>👑 NAVEEN AI STUDIO</h1>
 <p>UNIVERSAL AI VIDEO CREATOR</p>
-<p>VERSION 4.0</p>
+<p>VERSION 4.1 – VIDEO PREVIEW EDITION</p>
 </header>
 
 <div class="container">
-<h2>🎬 Character Studio</h2>
+
+<h2 class="section-title">🎬 Character Studio</h2>
 
 <label>Character Name</label>
-<input id="name" type="text" placeholder="ఉదా: Bear Anna">
+<input id="name" placeholder="ఉదా: Bear Anna">
 
 <label>Character Description</label>
 <textarea id="description" placeholder="Character రూపం, దుస్తులు, రంగులు వివరించండి..."></textarea>
@@ -81,7 +95,7 @@ button{
 <p class="small">Upload your character reference image</p>
 </div>
 
-<h2>📖 Telugu Story Studio</h2>
+<h2 class="section-title">📖 Telugu Story Studio</h2>
 
 <label>Story Type</label>
 <select id="scene">
@@ -100,7 +114,7 @@ button{
 <textarea id="dialogue" placeholder="నీ కథ లేదా తెలుగు డైలాగ్ ఇక్కడ రాయండి..."></textarea>
 
 <label>Location</label>
-<input id="location" type="text" value="Indian village">
+<input id="location" value="Indian village">
 
 <label>Number of Scenes</label>
 <select id="count">
@@ -118,41 +132,86 @@ button{
 
 <hr style="border-color:#555;margin-top:25px">
 
-<h2>🎥 AI Production Studio</h2>
-<p class="small">Real AI Video, Telugu Voice and Music integration will be added in the next development stage.</p>
+<h2 class="section-title">🎥 AI Production Studio</h2>
+<p class="small">
+Upload a video generated using an external AI video tool.
+Preview and download it here.
+</p>
 
-<button onclick="alert('AI Video API integration coming soon!')">🎬 AI Video Generation</button>
-<button onclick="alert('Telugu Voice integration coming soon!')">🎙️ Telugu Voice</button>
-<button onclick="alert('Background Music integration coming soon!')">🎵 Background Music</button>
+<h3>🎞️ Video Preview Studio</h3>
 
-<p class="small" style="text-align:center">NAVEEN AI STUDIO © 2026</p>
+<label>Upload Your Video</label>
+<div class="upload">
+<input type="file" id="videoUpload" accept="video/*">
+<p class="small">Select your MP4 or supported video file</p>
+</div>
+
+<video id="videoPreview" controls playsinline></video>
+
+<p id="videoStatus" class="status">
+Your video preview will appear here.
+</p>
+
+<button onclick="downloadVideo()">⬇️ Download Video</button>
+
+<button onclick="clearVideo()">🗑️ Remove Video</button>
+
+<hr style="border-color:#555;margin-top:25px">
+
+<h3>🎙️ Future AI Integrations</h3>
+<button onclick="alert('AI Video API integration will be added in a future version!')">
+🎬 AI Video Generation
+</button>
+
+<button onclick="alert('Telugu Voice integration coming soon!')">
+🎙️ Telugu Voice
+</button>
+
+<button onclick="alert('Background Music integration coming soon!')">
+🎵 Background Music
+</button>
+
+<p class="small" style="text-align:center">
+NAVEEN AI STUDIO © 2026
+</p>
+
 </div>
 
 <script>
+
 let allPrompts=[];
+let currentVideoURL="";
 
 document.getElementById("reference").addEventListener("change",function(){
+
  const file=this.files[0];
  const preview=document.getElementById("preview");
+
  if(file){
   if(!file.type.startsWith("image/")){
    alert("Please select an image!");
    this.value="";
    return;
   }
+
   preview.src=URL.createObjectURL(file);
   preview.style.display="block";
  }
+
 });
 
 function escapeHTML(text){
  return text.replace(/[&<>"']/g,c=>({
- '&':'&amp;','<':'&lt;','>':'&gt;',
- '"':'&quot;',"'":'&#39;'
+ '&':'&amp;',
+ '<':'&lt;',
+ '>':'&gt;',
+ '"':'&quot;',
+ "'":'&#39;'
  }[c]));
 }
 
 function generate(){
+
  const name=document.getElementById("name").value.trim();
  const description=document.getElementById("description").value.trim();
  const scene=document.getElementById("scene").value;
@@ -165,22 +224,26 @@ function generate(){
   alert("Enter Character Name and Description!");
   return;
  }
+
  if(!dialogue){
   alert("Enter Telugu Story or Dialogue!");
   return;
  }
 
  allPrompts=[];
+
  const output=document.getElementById("output");
 
  for(let i=0;i<count;i++){
-  const action=[
+
+  const actions=[
    "Powerful cinematic character entry with slow motion walking.",
    "Character interacts naturally and delivers Telugu dialogue with expressions.",
    "Character finishes with a dramatic cinematic pose."
-  ][i%3];
+  ];
 
-  const prompt=`NAVEEN AI STUDIO 4.0
+  const prompt=`NAVEEN AI STUDIO 4.1
+
 SCENE ${i+1} OF ${count}
 
 CHARACTER NAME:
@@ -190,7 +253,7 @@ CHARACTER DESCRIPTION:
 ${description}
 
 REFERENCE IMAGE:
-${hasImage?"Use the uploaded image as the primary visual reference. Preserve the same identity.":"Follow the written character description consistently."}
+${hasImage?"Use uploaded image as primary visual reference. Preserve identity.":"Follow written character description consistently."}
 
 STORY TYPE:
 ${scene}
@@ -199,23 +262,23 @@ LOCATION:
 ${location||"Indian village"}
 
 ACTION:
-${action}
+${actions[i%3]}
 
 TELUGU STORY / DIALOGUE:
 ${dialogue}
 
 CHARACTER CONSISTENCY:
-Keep exactly the same face, body proportions, colors, clothing and identity in every scene. Do not redesign the character.
+Keep exactly the same face, body proportions, colors, clothing and identity in every scene.
 
 VISUAL STYLE:
 High quality cinematic 3D animation, detailed textures, natural movements, expressive face, professional lighting and smooth camera movement.
 
 FORMAT:
 Vertical 9:16, cinematic video.
-Scene ${i+1} of ${count}.
 Maintain continuity with other scenes.`;
 
   allPrompts.push(prompt);
+
  }
 
  output.innerHTML=allPrompts.map((p,i)=>
@@ -223,23 +286,92 @@ Maintain continuity with other scenes.`;
   <div class="output">${escapeHTML(p)}</div>
   <button onclick="copyScene(${i})">Copy Scene ${i+1}</button>`
  ).join("");
+
 }
 
 function copyScene(i){
+
  navigator.clipboard.writeText(allPrompts[i])
  .then(()=>alert("Scene copied!"))
  .catch(()=>alert("Please copy manually."));
+
 }
 
 function copyAll(){
+
  if(!allPrompts.length){
   alert("Generate scenes first!");
   return;
  }
+
  navigator.clipboard.writeText(allPrompts.join("\n\n"))
  .then(()=>alert("All scenes copied!"))
  .catch(()=>alert("Please copy manually."));
+
 }
+
+// VIDEO PREVIEW
+
+document.getElementById("videoUpload").addEventListener("change",function(){
+
+ const file=this.files[0];
+ const video=document.getElementById("videoPreview");
+ const status=document.getElementById("videoStatus");
+
+ if(!file)return;
+
+ if(!file.type.startsWith("video/")){
+  alert("Please select a valid video!");
+  this.value="";
+  return;
+ }
+
+ if(currentVideoURL){
+  URL.revokeObjectURL(currentVideoURL);
+ }
+
+ currentVideoURL=URL.createObjectURL(file);
+
+ video.src=currentVideoURL;
+ video.style.display="block";
+
+ status.textContent="✅ Video loaded successfully!";
+
+});
+
+function downloadVideo(){
+
+ if(!currentVideoURL){
+  alert("Please upload a video first!");
+  return;
+ }
+
+ const link=document.createElement("a");
+ link.href=currentVideoURL;
+ link.download="Naveen_AI_Studio_Video";
+ link.click();
+
+}
+
+function clearVideo(){
+
+ const video=document.getElementById("videoPreview");
+
+ video.pause();
+ video.removeAttribute("src");
+ video.load();
+ video.style.display="none";
+
+ if(currentVideoURL){
+  URL.revokeObjectURL(currentVideoURL);
+  currentVideoURL="";
+ }
+
+ document.getElementById("videoUpload").value="";
+ document.getElementById("videoStatus").textContent="Your video preview will appear here.";
+
+}
+
 </script>
 
 </body>
